@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unsloth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: unsloth
+  template:
+    metadata:
+      labels:
+        app: unsloth
+    spec:
+      containers:
+        - name: unsloth
+          image: unsloth/unsloth:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: JUPYTER_PASSWORD
+              value: "mypassword"
+          ports:
+            - containerPort: 8888
+            - containerPort: 22
+          volumeMounts:
+            - name: work-volume
+              mountPath: /workspace/work
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+      volumes:
+        - name: work-volume
+          hostPath:
+            path: /mnt/c/Users/magal/work
+            type: DirectoryOrCreate
